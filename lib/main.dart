@@ -7,25 +7,24 @@ class LoginData {
 
 void main() => runApp(MyApp());
 
-class myApp extends StatefulWidget {
-  MyApp({Key key}) : super(key: key);
-
+class MyApp extends StatefulWidget {
+  const MyApp({Key? key}) : super(key: key);
   @override
-  _MyApp createState() => _MyApp();
+  _MyAppState createState() => _MyAppState();
 }
 
-class _MyApp extends State {
-  LoginData _loginData = LoginData();
-  GlobalKey<FormState> _formKey = GlobalKey<FormState>();
+class _MyAppState extends State<MyApp> {
+  final LoginData _loginData = LoginData();
+  final GlobalKey<FormState> _formKey = GlobalKey<FormState>();
 
   @override
-  Widget build(BuildContext incontext) {
+  Widget build(BuildContext context) {
     return MaterialApp(
       title: 'Codigo Flutter',
       home: Scaffold(
-        appBar: AppBar(title: Text('Codigo Flutter')),
-        body: Container(
-          padding: EdgeInsets.all(50.0),
+        appBar: AppBar(title: const Text('Codigo Flutter')),
+        body: Padding(
+          padding: const EdgeInsets.all(50.0),
           child: Formulario(formKey: _formKey, loginData: _loginData),
         ),
       ),
@@ -35,62 +34,50 @@ class _MyApp extends State {
 
 class Formulario extends StatelessWidget {
   const Formulario({
-    Key key,
-    @required GlobalKey<FormState> formKey,
-    @required LoginData loginData,
-  })  : _formKey = formKey,
-        _loginData = loginData,
-        super(key: key);
+    Key? key,
+    required this.formKey,
+    required this.loginData,
+  }) : super(key: key);
 
-  final GlobalKey<FormState> _formKey;
-  final LoginData _loginData;
+  final GlobalKey<FormState> formKey;
+  final LoginData loginData;
 
   @override
   Widget build(BuildContext context) {
     return Form(
-      key: _formKey,
+      key: formKey,
       child: Column(
         mainAxisAlignment: MainAxisAlignment.center,
         children: [
           TextFormField(
             keyboardType: TextInputType.emailAddress,
-            validator: (String inValue) {
-              if (inValue.length == 0) {
-                return 'Introduce nombre de usuario';
-              }
-              return null;
-            },
-            onSaved: (String inValue) {
-              _loginData.username = inValue;
-            },
-            decoration: InputDecoration(
+            validator: (inValue) =>
+                inValue!.isEmpty ? 'Introduce nombre de usuario' : null,
+            onSaved: (inValue) => loginData.username = inValue!,
+            decoration: const InputDecoration(
               hintText: 'none@none.com',
               labelText: 'Usuario (eMail)',
             ),
           ),
           TextFormField(
             obscureText: true,
-            validator: (String inValue) {
-              if (inValue.length < 10) {
-                return 'La contrasena debe tener al menos 10 caracteres';
-              }
-              return null;
-            },
-            onSaved: (String inValue) {
-              _loginData.password = inValue;
-            },
-            decoration: InputDecoration(
+            validator: (inValue) => inValue!.length < 10
+                ? 'La contrasena debe tener al menos 10 caracteres'
+                : null,
+            onSaved: (inValue) => loginData.password = inValue!,
+            decoration: const InputDecoration(
               hintText: 'Contrasena',
               labelText: 'Contrasena',
             ),
           ),
-          RaisedButton(
-            child: Text('Acceso'),
+          const SizedBox(height: 20),
+          ElevatedButton(
+            child: const Text('Acceso'),
             onPressed: () {
-              if (_formKey.currentState.validate()) {
-                _formKey.currentState.save();
-                print('Usuario: ${_loginData.username}');
-                print('Contrasena: ${_loginData.password}');
+              if (formKey.currentState!.validate()) {
+                formKey.currentState!.save();
+                print('Usuario: ${loginData.username}');
+                print('Contrasena: ${loginData.password}');
               }
             },
           ),
